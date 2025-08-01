@@ -1,4 +1,12 @@
 package com.ovidius.tradebotjava.repository;
 
-public class TradeRepository {
+import com.ovidius.tradebotjava.domain.model.Trade;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface TradeRepository extends JpaRepository<Trade, Long> {
+    List<Trade> findByUserAndStatus(UserProfile user, TradeStatus status);
 }

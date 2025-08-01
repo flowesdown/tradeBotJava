@@ -1,4 +1,48 @@
 package com.ovidius.tradebotjava.adapter.in.telegram;
 
+
+import com.ovidius.tradebotjava.service.AccountService;
+import lombok.RequiredArgsConstructor;
+
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.springframework.stereotype.Component;
+import org.telegram.telegrambots.meta.api.objects.Update;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
 public class TelegramUpdateProcessor {
+
+    private final AccountService accountService;
+    private final TradingService tradingService;
+
+    public void processUpdate(final Update update) {
+        if(update.hasMessage() && update.getMessage().hasText()) {
+            String text = update.getMessage().getText();
+            long chatId = update.getMessage().getChatId();
+
+            switch(text){
+                case "/start":
+                    accountService.registerUser(chatId);
+                    break;
+                case "/balance":
+                    accountService.sendBalance(chatId);
+                    break;
+                //.....
+                default:
+                    //....
+                    break;
+            }
+        }else if(update.hasCallbackQuery()){
+
+            String callbackData = update.getCallbackQuery().getData();
+            long chatId = update.getCallbackQuery().getMessage().getChatId();
+
+            if( callbackData.startWith("BUY_")){
+                tradingService.handleButCallback(chatId, callbackData);
+            }
+        }
+    }
+
 }

@@ -1,4 +1,4 @@
-package com.ovidius.tradebotjava.adapter;
+package com.ovidius.tradebotjava.adapter.in.telegram;
 
 import lombok.Value;
 import org.springframework.stereotype.Component;
@@ -21,6 +21,11 @@ public class TelegramBotAdapter extends TelegramLongPollingBot{
     @Override
     public void onUpdateReceived(Update update){
         updateProcessor.processUpdate(update);
+    }
+
+    @Override
+    public String getBotUsername(){
+        return botUsername;
     }
 
 }

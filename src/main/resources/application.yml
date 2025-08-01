@@ -1,0 +1,22 @@
+telegram:
+  bot:
+    username: "snappyWaveBot"
+    token: 7552538819:AAG6Gb8m5LJv-outEjJU9-khRBfpJ5n8tPU
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  datasource:
+    url : jdbc:h2:mem:testdb
+    driverClassName: org.h2.Driver
+    username: admin
+    password: admin
+bingx:
+  api:
+    key:${Api_Key}
+    secret: ${Api_secret}
+devtools:
+  restart:
+    enabled: false
