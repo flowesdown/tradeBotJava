@@ -40,6 +40,22 @@ public class TelegramUpdateProcessor {
         String callbackData = update.getCallbackQuery().getData();
         long chatId = update.getCallbackQuery().getMessage().getChatId();
 
+        switch(callbackData){
+            case "GET_BALANCE":
+                accountService.sendBalance(chatId);
+                break;
+            case "LIST_TRADES":
+                tradingService.showOpenTrades(chatId);
+                break;
+            default:
+                if(callbackData.startsWith("BUY_")){
+                    tradingService.handleBuyCallback(chatId, callbackData);
+                }else{
+                    log.warn("Received unknown update {}", callbackData);
+                }
+                break;
+        }
+
         if(callbackData.startsWith("BUY_")){
             tradingService.handleBuyCallback(chatId, callbackData);
         }
