@@ -2,7 +2,9 @@ package com.ovidius.tradebotjava.adapter.in.telegram;
 
 
 import com.ovidius.tradebotjava.service.AccountService;
+import com.ovidius.tradebotjava.service.TradingService;
 import lombok.RequiredArgsConstructor;
+
 
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -31,18 +33,17 @@ public class TelegramUpdateProcessor {
                     break;
                 //.....
                 default:
-                    //....
+                    log.warn("Received unknown update {}", text);
                     break;
             }
-        }else if(update.hasCallbackQuery()){
+        } else if(update.hasCallbackQuery()){
+        String callbackData = update.getCallbackQuery().getData();
+        long chatId = update.getCallbackQuery().getMessage().getChatId();
 
-            String callbackData = update.getCallbackQuery().getData();
-            long chatId = update.getCallbackQuery().getMessage().getChatId();
-
-            if( callbackData.startWith("BUY_")){
-                tradingService.handleButCallback(chatId, callbackData);
-            }
+        if(callbackData.startsWith("BUY_")){
+            tradingService.handleBuyCallback(chatId, callbackData);
         }
+    }
     }
 
 }

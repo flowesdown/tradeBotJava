@@ -1,6 +1,7 @@
 package com.ovidius.tradebotjava.adapter.in.telegram;
 
-import lombok.Value;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.Update;
@@ -12,10 +13,10 @@ public class TelegramBotAdapter extends TelegramLongPollingBot{
 
     public TelegramBotAdapter(@Value("${telegram.bot.token}") String botToken,
                               @Value("${telegram.bot.username}") String botUsername,
-                              TelegramUpdateProcessor updateProccessor){
+                              TelegramUpdateProcessor updateProcessor){
         super(botToken);
         this.botUsername = botUsername;
-        this.updateProcessor=updateProccessor;
+        this.updateProcessor=updateProcessor;
     }
 
     @Override

@@ -1,6 +1,8 @@
 package com.ovidius.tradebotjava.adapter.out.exchange.bingx;
 
-import lombok.Value;
+import com.ovidius.tradebotjava.domain.model.Asset;
+import com.ovidius.tradebotjava.domain.model.OrderType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
