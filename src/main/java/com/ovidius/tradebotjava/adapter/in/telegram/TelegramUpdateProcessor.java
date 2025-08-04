@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
+import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
 
 @Slf4j
@@ -20,46 +21,49 @@ public class TelegramUpdateProcessor {
     private final TradingService tradingService;
 
     public void processUpdate(final Update update) {
-        if(update.hasMessage() && update.getMessage().hasText()) {
+
+        if (update.hasMessage() && update.getMessage().hasText()) {
             String text = update.getMessage().getText();
             long chatId = update.getMessage().getChatId();
-
-            switch(text){
+            switch (text) {
                 case "/start":
                     accountService.registerUser(chatId);
                     break;
                 case "/balance":
-                    accountService.sendBalance(chatId);
+                    accountService.sendNewBalanceMessage(chatId);
                     break;
                 //.....
                 default:
                     log.warn("Received unknown update {}", text);
                     break;
             }
-        } else if(update.hasCallbackQuery()){
-        String callbackData = update.getCallbackQuery().getData();
-        long chatId = update.getCallbackQuery().getMessage().getChatId();
+        } else if (update.hasCallbackQuery()) {
+            String callbackData = update.getCallbackQuery().getData();
+            Message message = (Message) update.getCallbackQuery().getMessage();
+            int messageId = message.getMessageId();
+            long chatId = message.getChatId();
+            log.info("Received a message with id {}:{}", messageId, callbackData);
 
-        switch(callbackData){
-            case "GET_BALANCE":
-                accountService.sendBalance(chatId);
-                break;
-            case "LIST_TRADES":
-                tradingService.showOpenTrades(chatId);
-                break;
-            default:
-                if(callbackData.startsWith("BUY_")){
-                    tradingService.handleBuyCallback(chatId, callbackData);
-                }else{
-                    log.warn("Received unknown update {}", callbackData);
-                }
-                break;
-        }
+            switch (callbackData) {
+                case "GET_BALANCE":
+                    accountService.sendBalance(chatId, messageId);
+                    break;
+                case "LIST_TRADES":
+                    tradingService.showOpenTrades(chatId, messageId);
+                    break;
+                default:
+                    if (callbackData.startsWith("BUY_")) {
+                        tradingService.handleBuyCallback(chatId, callbackData);
+                    } else {
+                        log.warn("Received unknown update {}", callbackData);
+                    }
+                    break;
+            }
 
-        if(callbackData.startsWith("BUY_")){
-            tradingService.handleBuyCallback(chatId, callbackData);
+            if (callbackData.startsWith("BUY_")) {
+                tradingService.handleBuyCallback(chatId, callbackData);
+            }
         }
-    }
     }
 
 }

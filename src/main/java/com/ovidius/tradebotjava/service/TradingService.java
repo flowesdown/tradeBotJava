@@ -25,12 +25,15 @@ public class TradingService {
         log.info("BUY callback received from chat_id {}: {}", chatId, callbackData);
         messageService.sendMessage(chatId, "Функция покупки в разработке.");
     }
-    public void showOpenTrades(long chatId) {
+    public void showOpenTrades(long chatId, int messageId) {
         Optional<UserProfile> userProfileOpt = userProfileRepository.findByChatId(chatId);
+
+        String messageText;
 
         if (userProfileOpt.isEmpty()) {
             log.warn("Couldn't find user profile for chat_id {}", chatId);
-            messageService.sendMessage(chatId,"Failed to find user profile. Pls enter /start");
+            String errorMessage = "Не удалось найти ваш профиль. Пожалуйста, выполните команду /start.";
+            messageService.editMessage(chatId, messageId, errorMessage);
             return;
         }
 
@@ -38,14 +41,16 @@ public class TradingService {
         List<Trade> openTrades = tradeRepository.findByUserAndStatus(user, TradeStatus.OPEN);
 
         if(openTrades.isEmpty()) {
-            messageService.sendMessage(chatId, "You have not open trades yet.");
-        }else{
-            StringBuilder messageText = new StringBuilder("Your open trades: \n\n");
-            for(Trade openTrade : openTrades) {
-                messageText.append(String.format("Open %s\n", openTrade.getAsset()));
-                messageText.append(String.format("  Enter price: %.4f\n\n", openTrade.getEntryPrice()));
-            }
-            messageService.sendMessage(chatId, messageText.toString());
+            String infoMessage = "You have no open trades.";
+            messageService.editMessage(chatId, messageId, infoMessage);
+            return;
         }
+        StringBuilder sb = new StringBuilder("Your active trades:\n\n");
+        for (Trade trade : openTrades) {
+            sb.append(String.format("   Active: %s\n", trade.getAsset()));
+            sb.append(String.format("   Entry Price: %.4f\n\n", trade.getEntryPrice()));
+        }
+
+        messageService.editMessage(chatId, messageId, sb.toString());
     }
 }

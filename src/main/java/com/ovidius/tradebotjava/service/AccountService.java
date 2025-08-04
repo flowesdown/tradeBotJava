@@ -42,9 +42,13 @@ public class AccountService {
         );
     }
 
-    public void sendBalance(long chatId) {
+    public void sendBalance(long chatId,int messageId) {
         BigDecimal balance = bingXApiAdapter.getDemoAccountBalance();
-        String message = String.format("Ваш демо-баланс: %.2f USDT", balance);
-        messageService.sendMessage(chatId, message);
+        String messageText = String.format("Ваш демо-баланс: %.2f USDT", balance);
+        messageService.editMessage(chatId, messageId, messageText);    }
+    public void sendNewBalanceMessage(long chatId) {
+        BigDecimal balance = bingXApiAdapter.getDemoAccountBalance();
+        String messageText = String.format("Your demo-account: %.2f USDT", balance);
+        messageService.sendMessage(chatId,messageText);
     }
 }
